@@ -13,6 +13,7 @@ export default function TabLayout() {
             <Tabs.Screen
                 name="index"
                 options={{
+                    headerShown: false,
                     title: 'Home',
                     tabBarIcon: ({ color, focused }) => (
                         <Feather name="home" size={24} color="black"/>
@@ -22,6 +23,7 @@ export default function TabLayout() {
             <Tabs.Screen
                 name="Profile"
                 options={{
+                    headerShown: false,
                     title: 'Profile',
                     tabBarIcon: ({ color, focused }) => (
                         <FontAwesome5 name="user" size={24} color="black" />
