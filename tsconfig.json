@@ -4,9 +4,7 @@
     "target": "ESNext",
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true,
-    "lib": ["es2015", "dom"],
     "strict": true,
-    "moduleResolution": "node",
     "paths": {
       "@/*": [
         "./*"
