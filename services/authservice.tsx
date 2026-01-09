@@ -1,8 +1,13 @@
+import axios from 'axios';
+
+const api = axios.create({
+    baseURL: 'http://192.168.1.73:8000',
+    headers: {
+        'Content-Type': 'application/json',
+    },
+});
 
 class AuthService {
-    /**
-     * Helper to simulate network delay
-     */
     private sleep(ms: number) {
         return new Promise(resolve => setTimeout(resolve, ms));
     }
@@ -41,18 +46,31 @@ class AuthService {
         }
     }
 
-    async register(fullname: string,email: string, password: string): Promise<boolean> {
+    async register(fullname: string, email: string, password: string): Promise<boolean> {
         try {
-            // Simulate network delay
-            await this.sleep(2000);
+            
+            const response = await api.post('/users/create', {
+                fullname: fullname,
+                email: email,
+                password: password,
+                role: 'user'
+            });
 
-            // Dummy registration logic
-            if (email && password) {
+            console.log("Registration response:", response.data);
+
+            if (response.status === 201 || response.status === 200) {
                 return true;
             }
-            return false;       
-        } catch (error) {
-            console.error('Error during registration:', error);
+            
+            return false;
+        } catch (error: any) {
+            if (error.response) {
+                console.error('Backend Error:', error.response.data.message);
+            } else if (error.request) {
+                console.error('Network Error: No response from server');
+            } else {
+                console.error('Error:', error.message);
+            }
             return false;
         }
     }

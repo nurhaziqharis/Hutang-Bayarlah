@@ -51,7 +51,7 @@ const RegisterScreen = () => {
             // Call auth service
             const success = await authservice.register(name, email, password);
             if (success) {
-                router.replace('/(tabs)');
+                // router.replace('/(tabs)');
             } else {
                 setError('Registration failed. Please try again.');
             }
