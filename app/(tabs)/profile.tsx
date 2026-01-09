@@ -1,14 +1,19 @@
+import authservice from '@/services/authservice';
 import { useRouter } from 'expo-router';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 export default function ProfileScreen() {
+
+    const router = useRouter();
+
     const user = {
         name: 'John Doe',
         email: 'john@gmail.com'
     }
 
     const handleLogout = async () => {
-        useRouter().replace('/login');
+        await authservice.logout();
+        router.replace('/login');
     };
 
     return (

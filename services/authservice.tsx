@@ -1,4 +1,5 @@
 import axios from 'axios';
+import * as SecureStore from 'expo-secure-store';
 import { LoginResponseDTO } from '../dtos/loginresponsedto';
 
 const api = axios.create({
@@ -33,29 +34,24 @@ class AuthService {
 
     async login(email: string, password: string): Promise<boolean> {
     try {
-        
         const response = await api.post<LoginResponseDTO>('/users/login', {
-            email: email,
-            password: password,
+            email,
+            password,
         });
+
         const { issuccess, access_token, user } = response.data;
 
         if (issuccess && access_token) {
-        
-            console.log("Login Successful! User ID:", user?.id);
-
-            // 3. TODO: Store the token securely (e.g., SecureStore or AsyncStorage)
-            // await SecureStore.setItemAsync('user_token', access_token);
-            
-            await this.sleep(1000); 
+            await SecureStore.setItemAsync('user_token', access_token);
+            if (user) {
+                await SecureStore.setItemAsync('user_info', JSON.stringify(user));
+            }
 
             return true;
         }
-
         return false;
-
     } catch (error) {
-        console.error('Error during login:', error);
+        console.error('Login failed:', error);
         return false;
     }
 }
@@ -88,6 +84,15 @@ class AuthService {
                 console.error('Error:', error.message);
             }
             return false;
+        }
+    }
+
+    async logout(): Promise<void> {
+        try {
+            await SecureStore.deleteItemAsync('user_token');
+            await SecureStore.deleteItemAsync('user_info');
+        } catch (error) {
+            console.error('Logout failed:', error);
         }
     }
 }

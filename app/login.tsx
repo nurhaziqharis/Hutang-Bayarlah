@@ -41,11 +41,7 @@ const LoginScreen = () => {
     }, [params]);
 
     const handleLogin = async () => {
-        // if (email === '' || password === '') {
-        //     setError('Email and password are required.');
-        //     setSuccess(''); // Clear success if error happens
-        //     return;
-        // }
+      
         setLoading(true);
         setError('');
         setSuccess('');
