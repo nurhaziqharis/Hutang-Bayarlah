@@ -11,7 +11,6 @@ export default function Index() {
     async function checkLogin() {
       try {
         const loggedIn = await AuthService.checkUserLoggedIn();
-        console.log("User logged in:", loggedIn);
         setIsLoggedIn(loggedIn);
       } catch (error) {
         console.error("Auth check failed", error);
@@ -21,33 +20,21 @@ export default function Index() {
     checkLogin();
   }, []);
 
-  
+
   if (isLoggedIn === null) {
     return (
       <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
         <ActivityIndicator size="large" color="#0000ff" />
-        <Text style={{ marginTop: 10 }}>Checking session...</Text>
+        <Text style={{ marginTop: 10 }}>Verifying session...</Text>
       </View>
     );
   }
 
-
+  // 2. If no token exists, send them to Login
   if (isLoggedIn === false) {
     return <Redirect href="/login" />;
   }
 
-
-  return (
-    <View
-      style={{
-        flex: 1,
-        justifyContent: "center",
-        alignItems: "center",
-        backgroundColor: "#fff"
-      }}
-    >
-      <Text style={{ fontSize: 20, fontWeight: "bold" }}>Hutang Bayarlah</Text>
-      <Text>Welcome back! Here is your debt list.</Text>
-    </View>
-  );
+  // 3. If token EXISTS, send them to the main app (Tabs)
+  return <Redirect href="/(tabs)" />;
 }
