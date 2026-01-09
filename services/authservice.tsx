@@ -41,7 +41,7 @@ class AuthService {
         }
     }
 
-    async register(email: string, password: string): Promise<boolean> {
+    async register(fullname: string,email: string, password: string): Promise<boolean> {
         try {
             // Simulate network delay
             await this.sleep(2000);
