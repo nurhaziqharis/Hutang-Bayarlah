@@ -1,6 +1,7 @@
 import { Redirect } from "expo-router";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Text, View } from "react-native";
+import 'reflect-metadata';
 import AuthService from "../services/authservice";
 
 export default function Index() {
