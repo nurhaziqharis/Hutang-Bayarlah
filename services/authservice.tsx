@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { LoginResponseDTO } from '../dtos/loginresponsedto';
 
 const api = axios.create({
     baseURL: 'http://192.168.1.73:8000',
@@ -31,20 +32,33 @@ class AuthService {
     }
 
     async login(email: string, password: string): Promise<boolean> {
-        try {
-            // Simulate network delay
-            await this.sleep(2000);
+    try {
+        
+        const response = await api.post<LoginResponseDTO>('/users/login', {
+            email: email,
+            password: password,
+        });
+        const { issuccess, access_token, user } = response.data;
 
-            // Dummy login logic
-            if (email === "admin@example.com" && password === "password") {
-                return true;
-            }
-            return false;       
-        } catch (error) {
-            console.error('Error during login:', error);
-            return false;
+        if (issuccess && access_token) {
+        
+            console.log("Login Successful! User ID:", user?.id);
+
+            // 3. TODO: Store the token securely (e.g., SecureStore or AsyncStorage)
+            // await SecureStore.setItemAsync('user_token', access_token);
+            
+            await this.sleep(1000); 
+
+            return true;
         }
+
+        return false;
+
+    } catch (error) {
+        console.error('Error during login:', error);
+        return false;
     }
+}
 
     async register(fullname: string, email: string, password: string): Promise<boolean> {
         try {
@@ -55,6 +69,8 @@ class AuthService {
                 password: password,
                 role: 'user'
             });
+
+            await this.sleep(2000);
 
             console.log("Registration response:", response.data);
 
