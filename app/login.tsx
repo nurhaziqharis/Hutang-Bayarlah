@@ -1,15 +1,20 @@
-import authservice from '@/services/authservice'; // Note: Ensure casing matches your file
+/**
+ * Login Screen - Hutang Bayarlah
+ * Copyright © 2026 Forestone. All rights reserved.
+ */
+
+import authservice from '@/services/authservice';
 import { router } from 'expo-router';
 import React, { useState } from 'react';
 import {
     ActivityIndicator,
-    Button,
     Keyboard,
     KeyboardAvoidingView,
     Platform,
     StyleSheet,
     Text,
     TextInput,
+    TouchableOpacity,
     TouchableWithoutFeedback,
     View
 } from 'react-native';
@@ -18,23 +23,20 @@ const LoginScreen = () => {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [error, setError] = useState('');
-    const [loading, setLoading] = useState(false); // New loading state
+    const [loading, setLoading] = useState(false);
+    const [emailFocused, setEmailFocused] = useState(false);
+    const [passwordFocused, setPasswordFocused] = useState(false);
 
     const handleLogin = async () => {
         if (email === '' || password === '') {
             setError('Email and password are required.');
             return;
         }
-
         setLoading(true);
         setError('');
-
         try {
-            // 1. Wait for the service to check credentials
             const success = await authservice.login(email, password);
-
             if (success) {
-                // 2. If successful, redirect to the Home screen
                 router.replace('/(tabs)');
             } else {
                 setError('Invalid email or password.');
@@ -53,34 +55,100 @@ const LoginScreen = () => {
         >
             <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
                 <View style={styles.inner}>
-                    <Text style={styles.title}>Hutang Bayarlah</Text>
-                    
-                    {error ? <Text style={styles.error}>{error}</Text> : null}
-                    
-                    <TextInput
-                        style={styles.input}
-                        placeholder="Email"
-                        value={email}
-                        onChangeText={setEmail}
-                        keyboardType="email-address"
-                        autoCapitalize="none"
-                        editable={!loading} // Disable input while loading
-                    />
-                    <TextInput
-                        style={styles.input}
-                        placeholder="Password"
-                        value={password}
-                        onChangeText={setPassword}
-                        secureTextEntry
-                        editable={!loading} // Disable input while loading
-                    />
-                    
-                    <View style={styles.buttonContainer}>
-                        {loading ? (
-                            <ActivityIndicator size="small" color="#0000ff" />
-                        ) : (
-                            <Button title="Login" onPress={handleLogin} />
-                        )}
+                    {/* Header Section */}
+                    <View style={styles.headerContainer}>
+                        <View style={styles.iconContainer}>
+                            <Text style={styles.iconText}>💰</Text>
+                        </View>
+                        <Text style={styles.title}>Hutang Bayarlah</Text>
+                        <Text style={styles.subtitle}>Track your debts with ease</Text>
+                    </View>
+
+                    {/* Form Section */}
+                    <View style={styles.formContainer}>
+                        {error ? (
+                            <View style={styles.errorContainer}>
+                                <Text style={styles.errorIcon}>⚠️</Text>
+                                <Text style={styles.error}>{error}</Text>
+                            </View>
+                        ) : null}
+
+                        {/* Email Input */}
+                        <View style={styles.inputWrapper}>
+                            <Text style={styles.inputLabel}>Email</Text>
+                            <View style={[
+                                styles.inputContainer,
+                                emailFocused && styles.inputContainerFocused
+                            ]}>
+                                <TextInput
+                                    style={styles.input}
+                                    placeholder="Enter your email"
+                                    placeholderTextColor="#666"
+                                    value={email}
+                                    onChangeText={setEmail}
+                                    keyboardType="email-address"
+                                    autoCapitalize="none"
+                                    editable={!loading}
+                                    onFocus={() => setEmailFocused(true)}
+                                    onBlur={() => setEmailFocused(false)}
+                                />
+                            </View>
+                        </View>
+
+                        {/* Password Input */}
+                        <View style={styles.inputWrapper}>
+                            <Text style={styles.inputLabel}>Password</Text>
+                            <View style={[
+                                styles.inputContainer,
+                                passwordFocused && styles.inputContainerFocused
+                            ]}>
+                                <TextInput
+                                    style={styles.input}
+                                    placeholder="Enter your password"
+                                    placeholderTextColor="#666"
+                                    value={password}
+                                    onChangeText={setPassword}
+                                    secureTextEntry
+                                    editable={!loading}
+                                    onFocus={() => setPasswordFocused(true)}
+                                    onBlur={() => setPasswordFocused(false)}
+                                />
+                            </View>
+                        </View>
+
+                        {/* Login Button */}
+                        <TouchableOpacity 
+                            style={[styles.loginButton, loading && styles.loginButtonDisabled]}
+                            onPress={handleLogin}
+                            disabled={loading}
+                            activeOpacity={0.8}
+                        >
+                            {loading ? (
+                                <ActivityIndicator size="small" color="#fff" />
+                            ) : (
+                                <Text style={styles.loginButtonText}>Login</Text>
+                            )}
+                        </TouchableOpacity>
+
+                        {/* Footer Links */}
+                        <View style={styles.footerLinks}>
+                            <TouchableOpacity>
+                                <Text style={styles.linkText}>Forgot Password?</Text>
+                            </TouchableOpacity>
+                        </View>
+                    </View>
+
+                    {/* Bottom Section */}
+                    <View style={styles.bottomSection}>
+                        <Text style={styles.bottomText}>Don't have an account?</Text>
+                        <TouchableOpacity>
+                            <Text style={styles.signupText}>Sign Up</Text>
+                        </TouchableOpacity>
+                    </View>
+
+                    {/* Copyright */}
+                    <View style={styles.copyrightContainer}>
+                        <Text style={styles.copyrightText}>© 2026 Forestone. All rights reserved.</Text>
                     </View>
                 </View>
             </TouchableWithoutFeedback>
@@ -88,42 +156,152 @@ const LoginScreen = () => {
     );
 };
 
-// ... styles remain the same
-
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#fff',
+        backgroundColor: '#0a0a0a',
     },
     inner: {
         padding: 24,
         flex: 1,
+        justifyContent: 'space-between',
+    },
+    headerContainer: {
+        alignItems: 'center',
+        marginTop: 60,
+        marginBottom: 40,
+    },
+    iconContainer: {
+        width: 80,
+        height: 80,
+        borderRadius: 20,
+        backgroundColor: '#1a1a1a',
         justifyContent: 'center',
+        alignItems: 'center',
+        marginBottom: 20,
+        borderWidth: 1,
+        borderColor: '#2a2a2a',
+    },
+    iconText: {
+        fontSize: 40,
     },
     title: {
         fontSize: 32,
         fontWeight: 'bold',
-        marginBottom: 40,
-        textAlign: 'center',
-        color: '#1a1a1a',
+        color: '#fff',
+        marginBottom: 8,
     },
-    input: {
-        height: 50,
-        borderColor: '#ddd',
+    subtitle: {
+        fontSize: 16,
+        color: '#888',
+    },
+    formContainer: {
+        flex: 1,
+    },
+    errorContainer: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        backgroundColor: '#2a1515',
+        borderRadius: 12,
+        padding: 12,
+        marginBottom: 20,
         borderWidth: 1,
-        borderRadius: 8,
-        marginBottom: 16,
-        paddingHorizontal: 15,
-        backgroundColor: '#f9f9f9',
+        borderColor: '#ff4444',
+    },
+    errorIcon: {
+        fontSize: 16,
+        marginRight: 8,
     },
     error: {
-        color: 'red',
-        marginBottom: 12,
-        textAlign: 'center',
+        color: '#ff6666',
+        fontSize: 14,
+        flex: 1,
     },
-    buttonContainer: {
+    inputWrapper: {
+        marginBottom: 20,
+    },
+    inputLabel: {
+        color: '#aaa',
+        fontSize: 14,
+        marginBottom: 8,
+        fontWeight: '600',
+    },
+    inputContainer: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        backgroundColor: '#1a1a1a',
+        borderRadius: 12,
+        borderWidth: 2,
+        borderColor: '#2a2a2a',
+        paddingHorizontal: 16,
+        height: 56,
+    },
+    inputContainerFocused: {
+        borderColor: '#4a90e2',
+        backgroundColor: '#1f1f1f',
+    },
+    inputIcon: {
+        fontSize: 20,
+        marginRight: 12,
+    },
+    input: {
+        flex: 1,
+        color: '#fff',
+        fontSize: 16,
+    },
+    loginButton: {
+        backgroundColor: '#4a90e2',
+        height: 56,
+        borderRadius: 12,
+        justifyContent: 'center',
+        alignItems: 'center',
         marginTop: 10,
-    }
+        shadowColor: '#4a90e2',
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.3,
+        shadowRadius: 8,
+        elevation: 5,
+    },
+    loginButtonDisabled: {
+        backgroundColor: '#2a5080',
+    },
+    loginButtonText: {
+        color: '#fff',
+        fontSize: 18,
+        fontWeight: 'bold',
+    },
+    footerLinks: {
+        alignItems: 'center',
+        marginTop: 20,
+    },
+    linkText: {
+        color: '#4a90e2',
+        fontSize: 14,
+    },
+    bottomSection: {
+        flexDirection: 'row',
+        justifyContent: 'center',
+        alignItems: 'center',
+        marginBottom: 16,
+    },
+    bottomText: {
+        color: '#888',
+        fontSize: 14,
+        marginRight: 4,
+    },
+    signupText: {
+        color: '#4a90e2',
+        fontSize: 14,
+        fontWeight: 'bold',
+    },
+    copyrightContainer: {
+        alignItems: 'center',
+        marginBottom: 20,
+    },
+    copyrightText: {
+        color: '#555',
+        fontSize: 12,
+    },
 });
 
 export default LoginScreen;
