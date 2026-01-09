@@ -11,6 +11,8 @@ import {
     Keyboard,
     KeyboardAvoidingView,
     Platform,
+    ScrollView // Added ScrollView
+    ,
     StyleSheet,
     Text,
     TextInput,
@@ -50,107 +52,115 @@ const LoginScreen = () => {
 
     return (
         <KeyboardAvoidingView 
-            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+            // 'padding' for iOS, undefined for Android for the best native feel
+            behavior={Platform.OS === 'ios' ? 'padding' : undefined}
             style={styles.container}
         >
             <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-                <View style={styles.inner}>
-                    {/* Header Section */}
-                    <View style={styles.headerContainer}>
-                        <View style={styles.iconContainer}>
-                            <Text style={styles.iconText}>💰</Text>
-                        </View>
-                        <Text style={styles.title}>Hutang Bayarlah</Text>
-                        <Text style={styles.subtitle}>Track your debts with ease</Text>
-                    </View>
-
-                    {/* Form Section */}
-                    <View style={styles.formContainer}>
-                        {error ? (
-                            <View style={styles.errorContainer}>
-                                <Text style={styles.errorIcon}>⚠️</Text>
-                                <Text style={styles.error}>{error}</Text>
+                <ScrollView 
+                    // contentContainerStyle flexGrow: 1 ensures the content fills the height
+                    contentContainerStyle={styles.scrollContent}
+                    showsVerticalScrollIndicator={false}
+                    keyboardShouldPersistTaps="handled"
+                >
+                    <View style={styles.inner}>
+                        {/* Header Section */}
+                        <View style={styles.headerContainer}>
+                            <View style={styles.iconContainer}>
+                                <Text style={styles.iconText}>💰</Text>
                             </View>
-                        ) : null}
-
-                        {/* Email Input */}
-                        <View style={styles.inputWrapper}>
-                            <Text style={styles.inputLabel}>Email</Text>
-                            <View style={[
-                                styles.inputContainer,
-                                emailFocused && styles.inputContainerFocused
-                            ]}>
-                                <TextInput
-                                    style={styles.input}
-                                    placeholder="Enter your email"
-                                    placeholderTextColor="#666"
-                                    value={email}
-                                    onChangeText={setEmail}
-                                    keyboardType="email-address"
-                                    autoCapitalize="none"
-                                    editable={!loading}
-                                    onFocus={() => setEmailFocused(true)}
-                                    onBlur={() => setEmailFocused(false)}
-                                />
-                            </View>
+                            <Text style={styles.title}>Hutang Bayarlah</Text>
+                            <Text style={styles.subtitle}>Track your debts with ease</Text>
                         </View>
 
-                        {/* Password Input */}
-                        <View style={styles.inputWrapper}>
-                            <Text style={styles.inputLabel}>Password</Text>
-                            <View style={[
-                                styles.inputContainer,
-                                passwordFocused && styles.inputContainerFocused
-                            ]}>
-                                <TextInput
-                                    style={styles.input}
-                                    placeholder="Enter your password"
-                                    placeholderTextColor="#666"
-                                    value={password}
-                                    onChangeText={setPassword}
-                                    secureTextEntry
-                                    editable={!loading}
-                                    onFocus={() => setPasswordFocused(true)}
-                                    onBlur={() => setPasswordFocused(false)}
-                                />
+                        {/* Form Section */}
+                        <View style={styles.formContainer}>
+                            {error ? (
+                                <View style={styles.errorContainer}>
+                                    <Text style={styles.errorIcon}>⚠️</Text>
+                                    <Text style={styles.error}>{error}</Text>
+                                </View>
+                            ) : null}
+
+                            {/* Email Input */}
+                            <View style={styles.inputWrapper}>
+                                <Text style={styles.inputLabel}>Email</Text>
+                                <View style={[
+                                    styles.inputContainer,
+                                    emailFocused && styles.inputContainerFocused
+                                ]}>
+                                    <TextInput
+                                        style={styles.input}
+                                        placeholder="Enter your email"
+                                        placeholderTextColor="#666"
+                                        value={email}
+                                        onChangeText={setEmail}
+                                        keyboardType="email-address"
+                                        autoCapitalize="none"
+                                        editable={!loading}
+                                        onFocus={() => setEmailFocused(true)}
+                                        onBlur={() => setEmailFocused(false)}
+                                    />
+                                </View>
+                            </View>
+
+                            {/* Password Input */}
+                            <View style={styles.inputWrapper}>
+                                <Text style={styles.inputLabel}>Password</Text>
+                                <View style={[
+                                    styles.inputContainer,
+                                    passwordFocused && styles.inputContainerFocused
+                                ]}>
+                                    <TextInput
+                                        style={styles.input}
+                                        placeholder="Enter your password"
+                                        placeholderTextColor="#666"
+                                        value={password}
+                                        onChangeText={setPassword}
+                                        secureTextEntry
+                                        editable={!loading}
+                                        onFocus={() => setPasswordFocused(true)}
+                                        onBlur={() => setPasswordFocused(false)}
+                                    />
+                                </View>
+                            </View>
+
+                            {/* Login Button */}
+                            <TouchableOpacity 
+                                style={[styles.loginButton, loading && styles.loginButtonDisabled]}
+                                onPress={handleLogin}
+                                disabled={loading}
+                                activeOpacity={0.8}
+                            >
+                                {loading ? (
+                                    <ActivityIndicator size="small" color="#fff" />
+                                ) : (
+                                    <Text style={styles.loginButtonText}>Login</Text>
+                                )}
+                            </TouchableOpacity>
+
+                            {/* Footer Links */}
+                            <View style={styles.footerLinks}>
+                                <TouchableOpacity>
+                                    <Text style={styles.linkText}>Forgot Password?</Text>
+                                </TouchableOpacity>
                             </View>
                         </View>
 
-                        {/* Login Button */}
-                        <TouchableOpacity 
-                            style={[styles.loginButton, loading && styles.loginButtonDisabled]}
-                            onPress={handleLogin}
-                            disabled={loading}
-                            activeOpacity={0.8}
-                        >
-                            {loading ? (
-                                <ActivityIndicator size="small" color="#fff" />
-                            ) : (
-                                <Text style={styles.loginButtonText}>Login</Text>
-                            )}
-                        </TouchableOpacity>
-
-                        {/* Footer Links */}
-                        <View style={styles.footerLinks}>
-                            <TouchableOpacity>
-                                <Text style={styles.linkText}>Forgot Password?</Text>
+                        {/* Bottom Section */}
+                        <View style={styles.bottomSection}>
+                            <Text style={styles.bottomText}>Don't have an account?</Text>
+                            <TouchableOpacity onPress={() => router.push('/register')}>
+                                <Text style={styles.signupText}>Sign Up</Text>
                             </TouchableOpacity>
                         </View>
-                    </View>
 
-                    {/* Bottom Section */}
-                    <View style={styles.bottomSection}>
-                        <Text style={styles.bottomText}>Don't have an account?</Text>
-                        <TouchableOpacity>
-                            <Text style={styles.signupText}>Sign Up</Text>
-                        </TouchableOpacity>
+                        {/* Copyright */}
+                        <View style={styles.copyrightContainer}>
+                            <Text style={styles.copyrightText}>© 2026 Forestone. All rights reserved.</Text>
+                        </View>
                     </View>
-
-                    {/* Copyright */}
-                    <View style={styles.copyrightContainer}>
-                        <Text style={styles.copyrightText}>© 2026 Forestone. All rights reserved.</Text>
-                    </View>
-                </View>
+                </ScrollView>
             </TouchableWithoutFeedback>
         </KeyboardAvoidingView>
     );
@@ -160,6 +170,9 @@ const styles = StyleSheet.create({
     container: {
         flex: 1,
         backgroundColor: '#0a0a0a',
+    },
+    scrollContent: {
+        flexGrow: 1, // Allows the inner View to expand and maintain layout
     },
     inner: {
         padding: 24,
@@ -240,10 +253,6 @@ const styles = StyleSheet.create({
         borderColor: '#4a90e2',
         backgroundColor: '#1f1f1f',
     },
-    inputIcon: {
-        fontSize: 20,
-        marginRight: 12,
-    },
     input: {
         flex: 1,
         color: '#fff',
@@ -256,11 +265,6 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         alignItems: 'center',
         marginTop: 10,
-        shadowColor: '#4a90e2',
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.3,
-        shadowRadius: 8,
-        elevation: 5,
     },
     loginButtonDisabled: {
         backgroundColor: '#2a5080',
@@ -282,6 +286,7 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         justifyContent: 'center',
         alignItems: 'center',
+        marginTop: 20, // Added margin to separate from form when keyboard is closed
         marginBottom: 16,
     },
     bottomText: {

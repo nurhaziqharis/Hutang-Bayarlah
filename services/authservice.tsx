@@ -40,6 +40,22 @@ class AuthService {
             return false;
         }
     }
+
+    async register(email: string, password: string): Promise<boolean> {
+        try {
+            // Simulate network delay
+            await this.sleep(2000);
+
+            // Dummy registration logic
+            if (email && password) {
+                return true;
+            }
+            return false;       
+        } catch (error) {
+            console.error('Error during registration:', error);
+            return false;
+        }
+    }
 }
 
 export default new AuthService();
