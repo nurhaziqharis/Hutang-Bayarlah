@@ -1,27 +1,21 @@
+import { useAuth } from "@/services/authcontextservice";
 import { Redirect } from "expo-router";
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { ActivityIndicator, Text, View } from "react-native";
 import 'reflect-metadata';
-import AuthService from "../services/authservice";
 
 export default function Index() {
-  const [isLoggedIn, setIsLoggedIn] = useState<boolean | null>(null);
+  const { token, user } = useAuth();
+  const [isChecking, setIsChecking] = useState(true);
 
   useEffect(() => {
-    async function checkLogin() {
-      try {
-        const loggedIn = await AuthService.checkUserLoggedIn();
-        setIsLoggedIn(loggedIn);
-      } catch (error) {
-        console.error("Auth check failed", error);
-        setIsLoggedIn(false);
-      }
-    }
-    checkLogin();
+    const timer = setTimeout(() => {
+        setIsChecking(false);
+    }, 500); // 500ms is usually plenty
+    return () => clearTimeout(timer);
   }, []);
 
-
-  if (isLoggedIn === null) {
+  if (isChecking) {
     return (
       <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
         <ActivityIndicator size="large" color="#0000ff" />
@@ -30,11 +24,9 @@ export default function Index() {
     );
   }
 
-  // 2. If no token exists, send them to Login
-  if (isLoggedIn === false) {
+  if (!token) {
     return <Redirect href="/login" />;
   }
 
-  // 3. If token EXISTS, send them to the main app (Tabs)
   return <Redirect href="/(tabs)" />;
 }
