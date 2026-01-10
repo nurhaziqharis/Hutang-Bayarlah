@@ -3,7 +3,7 @@ import * as SecureStore from "expo-secure-store";
 import { LoginResponseDTO } from "../dtos/loginresponsedto";
 
 const api = axios.create({
-  baseURL: "http://192.168.1.73:8000",
+  baseURL: "http://192.168.1.3:8000",
   headers: {
     "Content-Type": "application/json",
   },
@@ -48,7 +48,7 @@ class AuthService {
         if (user) {
           await SecureStore.setItemAsync("user_info", JSON.stringify(user));
         }
-
+        console.log("Login successful, user:", user?.email);
         return true;
       }
       return false;

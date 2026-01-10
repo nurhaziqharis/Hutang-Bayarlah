@@ -1,19 +1,128 @@
 import { useAuth } from '@/services/authcontextservice';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+
+// Type definitions
+interface Person {
+    id: number;
+    name: string;
+    amount: number;
+    dueDate: string;
+}
+
+interface Transaction {
+    id: number;
+    type: 'paid' | 'received';
+    person: string;
+    amount: number;
+    date: string;
+}
 
 export default function HomeScreen() {
     const { user } = useAuth();
-
+    
+    // Static data for demo
+    const totalOweMe: number = 2450000;
+    const totalMeOwe: number = 850000;
+    
+    const peopleToPay: Person[] = [
+        { id: 1, name: 'Sarah Abdullah', amount: 500000, dueDate: '15 Jan' },
+        { id: 2, name: 'Ahmad Rizki', amount: 250000, dueDate: '20 Jan' },
+        { id: 3, name: 'Dewi Sartika', amount: 100000, dueDate: '25 Jan' },
+    ];
+    
+    const recentTransactions: Transaction[] = [
+        { id: 1, type: 'paid', person: 'Budi Santoso', amount: 300000, date: '8 Jan' },
+        { id: 2, type: 'received', person: 'Siti Nurhaliza', amount: 150000, date: '7 Jan' },
+        { id: 3, type: 'paid', person: 'Andi Wijaya', amount: 200000, date: '5 Jan' },
+        { id: 4, type: 'received', person: 'Lisa Kurniawan', amount: 450000, date: '3 Jan' },
+        { id: 5, type: 'paid', person: 'Rudi Hermawan', amount: 175000, date: '1 Jan' },
+    ];
+    
+    const formatCurrency = (amount: number): string => {
+        return `${(amount / 1000).toFixed(0)}K`;
+    };
+    
+    const formatCurrencyFull = (amount: number): string => {
+        return `Rp ${amount.toLocaleString('id-ID')}`;
+    };
+    
     return (
-        <ScrollView style={styles.container}>
-            <View style={styles.content}>
-                <Text style={styles.title}>Welcome Home</Text>
-                
-                <Text style={styles.subtitle}>
-                    Logged in as: {user?.email || 'Guest'}
-                </Text>
-                <Text style={styles.body}>Your user ID is: {user?.email}</Text>
+        <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
+            {/* Header */}
+            <View style={styles.header}>
+                <Text style={styles.greeting}>Hello</Text>
+                <Text style={styles.email}>{user?.email || 'Guest'}</Text>
             </View>
+            
+            {/* Balance Cards */}
+            <View style={styles.balanceContainer}>
+                <View style={styles.balanceCard}>
+                    <Text style={styles.balanceLabel}>Receivable</Text>
+                    <Text style={styles.balanceAmount}>{formatCurrencyFull(totalOweMe)}</Text>
+                </View>
+                
+                <View style={styles.balanceCard}>
+                    <Text style={styles.balanceLabel}>Payable</Text>
+                    <Text style={[styles.balanceAmount, styles.payableAmount]}>{formatCurrencyFull(totalMeOwe)}</Text>
+                </View>
+            </View>
+            
+            {/* People to Pay */}
+            <View style={styles.section}>
+                <Text style={styles.sectionTitle}>To Pay</Text>
+                
+                {peopleToPay.map((person, index) => (
+                    <TouchableOpacity 
+                        key={person.id} 
+                        style={[
+                            styles.listItem,
+                            index === peopleToPay.length - 1 && styles.listItemLast
+                        ]}
+                        activeOpacity={0.6}
+                    >
+                        <View style={styles.listLeft}>
+                            <View style={styles.avatar}>
+                                <Text style={styles.avatarText}>{person.name.charAt(0)}</Text>
+                            </View>
+                            <View style={styles.listInfo}>
+                                <Text style={styles.listName}>{person.name}</Text>
+                                <Text style={styles.listDate}>{person.dueDate}</Text>
+                            </View>
+                        </View>
+                        <Text style={styles.listAmount}>{formatCurrency(person.amount)}</Text>
+                    </TouchableOpacity>
+                ))}
+            </View>
+            
+            {/* Recent Transactions */}
+            <View style={styles.section}>
+                <Text style={styles.sectionTitle}>Recent</Text>
+                
+                {recentTransactions.map((transaction, index) => (
+                    <View 
+                        key={transaction.id} 
+                        style={[
+                            styles.listItem,
+                            index === recentTransactions.length - 1 && styles.listItemLast
+                        ]}
+                    >
+                        <View style={styles.listLeft}>
+                            <View style={styles.listInfo}>
+                                <Text style={styles.listName}>{transaction.person}</Text>
+                                <Text style={styles.listDate}>{transaction.date}</Text>
+                            </View>
+                        </View>
+                        <Text style={[
+                            styles.transactionAmount,
+                            transaction.type === 'received' && styles.receivedAmount
+                        ]}>
+                            {transaction.type === 'paid' ? '-' : '+'}{formatCurrency(transaction.amount)}
+                        </Text>
+                    </View>
+                ))}
+            </View>
+            
+            <View style={styles.bottomSpace} />
         </ScrollView>
     );
 }
@@ -21,27 +130,124 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#fff',
+        backgroundColor: '#000000',
     },
-    content: {
+    header: {
+        paddingHorizontal: 24,
+        paddingTop: 70,
+        paddingBottom: 32,
+    },
+    greeting: {
+        fontSize: 34,
+        fontWeight: '700',
+        color: '#FFFFFF',
+        letterSpacing: 0.3,
+        marginBottom: 2,
+    },
+    email: {
+        fontSize: 17,
+        color: '#8E8E93',
+        fontWeight: '400',
+    },
+    balanceContainer: {
+        paddingHorizontal: 20,
+        gap: 12,
+        marginBottom: 40,
+    },
+    balanceCard: {
+        backgroundColor: '#1C1C1E',
+        borderRadius: 16,
         padding: 20,
+    },
+    balanceLabel: {
+        fontSize: 15,
+        color: '#8E8E93',
+        fontWeight: '400',
+        marginBottom: 4,
+        letterSpacing: -0.2,
+    },
+    balanceAmount: {
+        fontSize: 28,
+        fontWeight: '600',
+        color: '#34C759',
+        letterSpacing: 0.3,
+    },
+    payableAmount: {
+        color: '#FF3B30',
+    },
+    section: {
+        marginBottom: 40,
+    },
+    sectionTitle: {
+        fontSize: 22,
+        fontWeight: '700',
+        color: '#FFFFFF',
+        paddingHorizontal: 24,
+        marginBottom: 12,
+        letterSpacing: 0.3,
+    },
+    listItem: {
+        flexDirection: 'row',
         alignItems: 'center',
+        justifyContent: 'space-between',
+        paddingVertical: 12,
+        paddingHorizontal: 24,
+        borderBottomWidth: 0.5,
+        borderBottomColor: '#2C2C2E',
+    },
+    listItemLast: {
+        borderBottomWidth: 0,
+    },
+    listLeft: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        flex: 1,
+    },
+    avatar: {
+        width: 40,
+        height: 40,
+        borderRadius: 20,
+        backgroundColor: '#2C2C2E',
         justifyContent: 'center',
-        minHeight: '100%',
+        alignItems: 'center',
+        marginRight: 12,
     },
-    title: {
-        fontSize: 24,
-        fontWeight: 'bold',
-        marginBottom: 10,
+    avatarText: {
+        fontSize: 17,
+        fontWeight: '600',
+        color: '#FFFFFF',
     },
-    subtitle: {
-        fontSize: 16,
-        color: '#666',
-        marginBottom: 5, // Added a little space
+    listInfo: {
+        flex: 1,
     },
-    // ADDED THIS KEY:
-    body: {
-        fontSize: 14,
-        color: '#888',
+    listName: {
+        fontSize: 17,
+        fontWeight: '400',
+        color: '#FFFFFF',
+        marginBottom: 2,
+        letterSpacing: -0.4,
+    },
+    listDate: {
+        fontSize: 15,
+        color: '#8E8E93',
+        fontWeight: '400',
+    },
+    listAmount: {
+        fontSize: 17,
+        fontWeight: '600',
+        color: '#FFFFFF',
+        letterSpacing: -0.4,
+    },
+    transactionAmount: {
+        fontSize: 17,
+        fontWeight: '600',
+        color: '#FF3B30',
+        letterSpacing: -0.4,
+    },
+    receivedAmount: {
+        color: '#34C759',
+    },
+    bottomSpace: {
+        height: 60,
     },
 });
