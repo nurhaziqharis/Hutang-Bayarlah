@@ -1,5 +1,8 @@
 import { useAuth } from '@/services/authcontextservice';
+import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import BillService from "../../services/billservice";
+
 
 // Type definitions
 interface Person {
@@ -19,8 +22,35 @@ interface Transaction {
 
 export default function HomeScreen() {
     const { user } = useAuth();
+    const [receivable, setReceivable] = useState<number>(0);
+    const [hutang, setHutang] = useState<number>(0);
     
-    // Static data for demo
+    useEffect(() => {
+        if (!user?.id) return;
+        
+        const userid = user.id.toString();
+        
+        async function fetchPayableData() {
+            try {
+                const data = await BillService.getMyReceivable(userid);
+                setReceivable(data.value);
+            } catch (error) {
+                console.error("Error fetching data:", error);
+            }
+        }
+
+        async function fetchOweData(){
+            try{
+                const data = await BillService.getMyHutang(userid);
+                setHutang(data.value);
+            }catch(error){
+                console.error("Error fetching data:", error);
+            }
+        }
+
+        fetchPayableData();
+    }, [user?.id]);
+
     const totalOweMe: number = 2450000;
     const totalMeOwe: number = 850000;
     
@@ -58,12 +88,12 @@ export default function HomeScreen() {
             <View style={styles.balanceContainer}>
                 <View style={styles.balanceCard}>
                     <Text style={styles.balanceLabel}>Receivable</Text>
-                    <Text style={styles.balanceAmount}>{formatCurrencyFull(totalOweMe)}</Text>
+                    <Text style={styles.balanceAmount}>{formatCurrencyFull(receivable)}</Text>
                 </View>
                 
                 <View style={styles.balanceCard}>
                     <Text style={styles.balanceLabel}>Payable</Text>
-                    <Text style={[styles.balanceAmount, styles.payableAmount]}>{formatCurrencyFull(totalMeOwe)}</Text>
+                    <Text style={[styles.balanceAmount, styles.payableAmount]}>{formatCurrencyFull(hutang)}</Text>
                 </View>
             </View>
             

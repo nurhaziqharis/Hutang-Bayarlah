@@ -1,11 +1,6 @@
-/**
- * Login Screen - Hutang Bayarlah
- * Copyright © 2026 Forestone. All rights reserved.
- */
-
 import authservice from '@/services/authservice';
-import { router, useLocalSearchParams } from 'expo-router'; // Added useLocalSearchParams
-import React, { useEffect, useState } from 'react'; // Added useEffect
+import { router, useLocalSearchParams } from 'expo-router';
+import React, { useEffect, useState } from 'react';
 import {
     ActivityIndicator,
     Keyboard,
