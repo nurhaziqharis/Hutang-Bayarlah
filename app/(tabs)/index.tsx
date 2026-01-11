@@ -73,7 +73,7 @@ export default function HomeScreen() {
     };
     
     const formatCurrencyFull = (amount: number): string => {
-        return `Rp ${amount.toLocaleString('id-ID')}`;
+        return `RM ${amount.toLocaleString('id-ID')}`;
     };
     
     return (
