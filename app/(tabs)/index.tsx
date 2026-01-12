@@ -1,310 +1,468 @@
-import { useAuth } from '@/services/authcontextservice';
-import Ionicons from '@expo/vector-icons/Ionicons';
-import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { useAuth } from "@/services/authcontextservice";
+import Ionicons from "@expo/vector-icons/Ionicons";
+import { useEffect, useState } from "react";
+import {
+    KeyboardAvoidingView,
+    Modal,
+    Platform,
+    Pressable,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TextInput,
+    TouchableOpacity,
+    View,
+} from "react-native";
 import BillService from "../../services/billservice";
 
 // Type definitions
 interface Person {
-    id: number;
-    name: string;
-    amount: number;
-    dueDate: string;
+  id: number;
+  name: string;
+  amount: number;
+  dueDate: string;
 }
 
 interface Transaction {
-    id: number;
-    type: 'paid' | 'received';
-    person: string;
-    amount: number;
-    date: string;
+  id: number;
+  type: "paid" | "received";
+  person: string;
+  amount: number;
+  date: string;
 }
 
 export default function HomeScreen() {
-    const { user } = useAuth();
-    const [receivable, setReceivable] = useState<number>(0);
-    const [hutang, setHutang] = useState<number>(0);
-    
-    useEffect(() => {
-        if (!user?.id) return;
-        
-        const userid = user.id.toString();
-        
-        async function fetchPayableData() {
-            try {
-                const data = await BillService.getMyReceivable(userid);
-                setReceivable(data.value || 0);
-            } catch (error) {
-                console.error("Error fetching receivable:", error);
-            }
-        }
+  const { user } = useAuth();
+  const [receivable, setReceivable] = useState<number>(0);
+  const [hutang, setHutang] = useState<number>(0);
+  const [modalVisible, setModalVisible] = useState(false);
+  const [newBill, setNewBill] = useState({ name: "", amount: "" });
 
-        async function fetchOweData(){
-            try {
-                const data = await BillService.getMyHutang(userid);
-                setHutang(data.value || 0);
-            } catch(error) {
-                console.error("Error fetching hutang:", error);
-            }
-        }
+  const onPressAddButton = () => {
+    setModalVisible(true);
+  };
 
-        fetchPayableData();
-        fetchOweData();
-    }, [user?.id]);
+  const handleSaveBill = () => {
+    console.log("Saving bill:", newBill);
+    setModalVisible(false);
+    setNewBill({ name: "", amount: "" });
+  };
 
-    const peopleToPay: Person[] = [
-        { id: 1, name: 'Sarah Abdullah', amount: 500000, dueDate: '15 Jan' },
-        { id: 2, name: 'Ahmad Rizki', amount: 250000, dueDate: '20 Jan' },
-        { id: 3, name: 'Dewi Sartika', amount: 100000, dueDate: '25 Jan' },
-    ];
-    
-    const recentTransactions: Transaction[] = [
-        { id: 1, type: 'paid', person: 'Budi Santoso', amount: 300000, date: '8 Jan' },
-        { id: 2, type: 'received', person: 'Siti Nurhaliza', amount: 150000, date: '7 Jan' },
-        { id: 3, type: 'paid', person: 'Andi Wijaya', amount: 200000, date: '5 Jan' },
-        { id: 4, type: 'received', person: 'Lisa Kurniawan', amount: 450000, date: '3 Jan' },
-        { id: 5, type: 'paid', person: 'Rudi Hermawan', amount: 175000, date: '1 Jan' },
-    ];
-    
-    const formatCurrency = (amount: number): string => {
-        return `${(amount / 1000).toFixed(0)}K`;
-    };
-    
-    const formatCurrencyFull = (amount: number = 0): string => {
-        return `RM ${amount.toLocaleString('en-MY')}`;
-    };
+  useEffect(() => {
+    if (!user?.id) return;
 
-    const onPressAddButton = () => {
-        console.log("Click add");
-    };
-    
-    return (
-        <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
-            {/* Header */}
-            <View style={styles.header}>
-                <View style={styles.headerLeft}>
-                    <Text style={styles.greeting}>Hello</Text>
-                    <Text style={styles.email}>{user?.email || 'Guest'}</Text>
-                </View>
-                <View style={styles.headerRight}>
-                    <Pressable 
-                        onPress={onPressAddButton} 
-                        android_ripple={{ color: 'rgba(255, 255, 255, 0.1)', borderless: true }}
-                        style={({ pressed }) => [
-                            styles.addButton,
-                            { opacity: pressed ? 0.7 : 1 }
-                        ]}
-                    >
-                        <Ionicons name="add" size={28} color="white" />
-                    </Pressable>
-                </View>
+    const userid = user.id.toString();
+
+    async function fetchPayableData() {
+      try {
+        const data = await BillService.getMyReceivable(userid);
+        setReceivable(data.value || 0);
+      } catch (error) {
+        console.error("Error fetching receivable:", error);
+      }
+    }
+
+    async function fetchOweData() {
+      try {
+        const data = await BillService.getMyHutang(userid);
+        setHutang(data.value || 0);
+      } catch (error) {
+        console.error("Error fetching hutang:", error);
+      }
+    }
+
+    fetchPayableData();
+    // fetchOweData();
+  }, [user?.id]);
+
+  const peopleToPay: Person[] = [
+    { id: 1, name: "Sarah Abdullah", amount: 500000, dueDate: "15 Jan" },
+    { id: 2, name: "Ahmad Rizki", amount: 250000, dueDate: "20 Jan" },
+    { id: 3, name: "Dewi Sartika", amount: 100000, dueDate: "25 Jan" },
+  ];
+
+  const recentTransactions: Transaction[] = [
+    {
+      id: 1,
+      type: "paid",
+      person: "Budi Santoso",
+      amount: 300000,
+      date: "8 Jan",
+    },
+    {
+      id: 2,
+      type: "received",
+      person: "Siti Nurhaliza",
+      amount: 150000,
+      date: "7 Jan",
+    },
+    {
+      id: 3,
+      type: "paid",
+      person: "Andi Wijaya",
+      amount: 200000,
+      date: "5 Jan",
+    },
+    {
+      id: 4,
+      type: "received",
+      person: "Lisa Kurniawan",
+      amount: 450000,
+      date: "3 Jan",
+    },
+    {
+      id: 5,
+      type: "paid",
+      person: "Rudi Hermawan",
+      amount: 175000,
+      date: "1 Jan",
+    },
+  ];
+
+  const formatCurrency = (amount: number): string => {
+    return `${(amount / 1000).toFixed(0)}K`;
+  };
+
+  const formatCurrencyFull = (amount: number = 0): string => {
+    return `RM ${amount.toLocaleString("en-MY")}`;
+  };
+
+  return (
+    <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
+      {/* Header */}
+      <View style={styles.header}>
+        <View style={styles.headerLeft}>
+          <Text style={styles.greeting}>Hello</Text>
+          <Text style={styles.email}>{user?.email || "Guest"}</Text>
+        </View>
+        <View style={styles.headerRight}>
+          <Pressable
+            onPress={onPressAddButton}
+            android_ripple={{
+              color: "rgba(255, 255, 255, 0.1)",
+              borderless: true,
+            }}
+            style={({ pressed }) => [
+              styles.addButton,
+              { opacity: pressed ? 0.7 : 1 },
+            ]}
+          >
+            <Ionicons name="add" size={28} color="white" />
+          </Pressable>
+        </View>
+      </View>
+
+      {/* Balance Cards */}
+      <View style={styles.balanceContainer}>
+        <View style={styles.balanceCard}>
+          <Text style={styles.balanceLabel}>Receivable</Text>
+          <Text style={styles.balanceAmount}>
+            {formatCurrencyFull(receivable)}
+          </Text>
+        </View>
+
+        <View style={styles.balanceCard}>
+          <Text style={styles.balanceLabel}>Payable</Text>
+          <Text style={[styles.balanceAmount, styles.payableAmount]}>
+            {formatCurrencyFull(hutang)}
+          </Text>
+        </View>
+      </View>
+
+      {/* People to Pay */}
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>To Pay</Text>
+
+        {peopleToPay.map((person, index) => (
+          <TouchableOpacity
+            key={person.id}
+            style={[
+              styles.listItem,
+              index === peopleToPay.length - 1 && styles.listItemLast,
+            ]}
+            activeOpacity={0.6}
+          >
+            <View style={styles.listLeft}>
+              <View style={styles.avatar}>
+                <Text style={styles.avatarText}>{person.name.charAt(0)}</Text>
+              </View>
+              <View style={styles.listInfo}>
+                <Text style={styles.listName}>{person.name}</Text>
+                <Text style={styles.listDate}>{person.dueDate}</Text>
+              </View>
             </View>
-            
-            {/* Balance Cards */}
-            <View style={styles.balanceContainer}>
-                <View style={styles.balanceCard}>
-                    <Text style={styles.balanceLabel}>Receivable</Text>
-                    <Text style={styles.balanceAmount}>{formatCurrencyFull(receivable)}</Text>
-                </View>
-                
-                <View style={styles.balanceCard}>
-                    <Text style={styles.balanceLabel}>Payable</Text>
-                    <Text style={[styles.balanceAmount, styles.payableAmount]}>{formatCurrencyFull(hutang)}</Text>
-                </View>
+            <Text style={styles.listAmount}>
+              {formatCurrency(person.amount)}
+            </Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+
+      {/* Recent Transactions */}
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>Recent</Text>
+
+        {recentTransactions.map((transaction, index) => (
+          <View
+            key={transaction.id}
+            style={[
+              styles.listItem,
+              index === recentTransactions.length - 1 && styles.listItemLast,
+            ]}
+          >
+            <View style={styles.listLeft}>
+              <View style={styles.listInfo}>
+                <Text style={styles.listName}>{transaction.person}</Text>
+                <Text style={styles.listDate}>{transaction.date}</Text>
+              </View>
             </View>
-            
-            {/* People to Pay */}
-            <View style={styles.section}>
-                <Text style={styles.sectionTitle}>To Pay</Text>
-                
-                {peopleToPay.map((person, index) => (
-                    <TouchableOpacity 
-                        key={person.id} 
-                        style={[
-                            styles.listItem,
-                            index === peopleToPay.length - 1 && styles.listItemLast
-                        ]}
-                        activeOpacity={0.6}
-                    >
-                        <View style={styles.listLeft}>
-                            <View style={styles.avatar}>
-                                <Text style={styles.avatarText}>{person.name.charAt(0)}</Text>
-                            </View>
-                            <View style={styles.listInfo}>
-                                <Text style={styles.listName}>{person.name}</Text>
-                                <Text style={styles.listDate}>{person.dueDate}</Text>
-                            </View>
-                        </View>
-                        <Text style={styles.listAmount}>{formatCurrency(person.amount)}</Text>
-                    </TouchableOpacity>
-                ))}
+            <Text
+              style={[
+                styles.transactionAmount,
+                transaction.type === "received" && styles.receivedAmount,
+              ]}
+            >
+              {transaction.type === "paid" ? "-" : "+"}
+              {formatCurrency(transaction.amount)}
+            </Text>
+          </View>
+        ))}
+      </View>
+
+      <View style={styles.bottomSpace} />
+
+      {/* Modal when user click add */}
+      <Modal
+        animationType="slide"
+        transparent={true}
+        visible={modalVisible}
+        onRequestClose={() => setModalVisible(false)}
+      >
+        <KeyboardAvoidingView
+          behavior={Platform.OS === "ios" ? "padding" : "height"}
+          style={styles.modalOverlay}
+        >
+          <View style={styles.modalContent}>
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>Add New Bill</Text>
+              <TouchableOpacity onPress={() => setModalVisible(false)}>
+                <Ionicons name="close" size={24} color="#8E8E93" />
+              </TouchableOpacity>
             </View>
-            
-            {/* Recent Transactions */}
-            <View style={styles.section}>
-                <Text style={styles.sectionTitle}>Recent</Text>
-                
-                {recentTransactions.map((transaction, index) => (
-                    <View 
-                        key={transaction.id} 
-                        style={[
-                            styles.listItem,
-                            index === recentTransactions.length - 1 && styles.listItemLast
-                        ]}
-                    >
-                        <View style={styles.listLeft}>
-                            <View style={styles.listInfo}>
-                                <Text style={styles.listName}>{transaction.person}</Text>
-                                <Text style={styles.listDate}>{transaction.date}</Text>
-                            </View>
-                        </View>
-                        <Text style={[
-                            styles.transactionAmount,
-                            transaction.type === 'received' && styles.receivedAmount
-                        ]}>
-                            {transaction.type === 'paid' ? '-' : '+'}{formatCurrency(transaction.amount)}
-                        </Text>
-                    </View>
-                ))}
-            </View>
-            
-            <View style={styles.bottomSpace} />
-        </ScrollView>
-    );
+
+            <Text style={styles.inputLabel}>Person Name</Text>
+            <TextInput
+              style={styles.input}
+              placeholder="Who owes you?"
+              placeholderTextColor="#48484A"
+              value={newBill.name}
+              onChangeText={(text) => setNewBill({ ...newBill, name: text })}
+            />
+
+            <Text style={styles.inputLabel}>Amount (RM)</Text>
+            <TextInput
+              style={styles.input}
+              placeholder="0.00"
+              placeholderTextColor="#48484A"
+              keyboardType="numeric"
+              value={newBill.amount}
+              onChangeText={(text) => setNewBill({ ...newBill, amount: text })}
+            />
+
+            <TouchableOpacity
+              style={styles.saveButton}
+              onPress={handleSaveBill}
+            >
+              <Text style={styles.saveButtonText}>Confirm Bill</Text>
+            </TouchableOpacity>
+          </View>
+        </KeyboardAvoidingView>
+      </Modal>
+    </ScrollView>
+  );
 }
 
 const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-        backgroundColor: '#000000',
-    },
-    header: {
-        flexDirection: 'row',
-        paddingHorizontal: 24,
-        paddingTop: 70,
-        paddingBottom: 32,
-        alignItems: 'center',
-    },
-    headerLeft: {
-        flex: 1,        
-    },
-    headerRight: {
-        justifyContent: 'center',
-        alignItems: 'flex-end',
-    },
-    addButton: {
-        width: 48,
-        height: 48,
-        borderRadius: 24,
-        backgroundColor: '#1C1C1E',
-        justifyContent: 'center',
-        alignItems: 'center',
-        borderWidth: 1,
-        borderColor: '#2C2C2E',
-    },
-    greeting: {
-        fontSize: 34,
-        fontWeight: '700',
-        color: '#FFFFFF',
-        letterSpacing: 0.3,
-        marginBottom: 2,
-    },
-    email: {
-        fontSize: 17,
-        color: '#8E8E93',
-        fontWeight: '400',
-    },
-    balanceContainer: {
-        paddingHorizontal: 24,
-        gap: 12,
-        marginBottom: 40,
-    },
-    balanceCard: {
-        backgroundColor: '#1C1C1E',
-        borderRadius: 16,
-        padding: 20,
-    },
-    balanceLabel: {
-        fontSize: 15,
-        color: '#8E8E93',
-        fontWeight: '400',
-        marginBottom: 4,
-    },
-    balanceAmount: {
-        fontSize: 28,
-        fontWeight: '600',
-        color: '#34C759',
-    },
-    payableAmount: {
-        color: '#FF3B30',
-    },
-    section: {
-        marginBottom: 40,
-    },
-    sectionTitle: {
-        fontSize: 22,
-        fontWeight: '700',
-        color: '#FFFFFF',
-        paddingHorizontal: 24,
-        marginBottom: 12,
-    },
-    listItem: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        paddingVertical: 12,
-        paddingHorizontal: 24,
-        borderBottomWidth: 0.5,
-        borderBottomColor: '#2C2C2E',
-    },
-    listItemLast: {
-        borderBottomWidth: 0,
-    },
-    listLeft: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        flex: 1,
-    },
-    avatar: {
-        width: 40,
-        height: 40,
-        borderRadius: 20,
-        backgroundColor: '#2C2C2E',
-        justifyContent: 'center',
-        alignItems: 'center',
-        marginRight: 12,
-    },
-    avatarText: {
-        fontSize: 17,
-        fontWeight: '600',
-        color: '#FFFFFF',
-    },
-    listInfo: {
-        flex: 1,
-    },
-    listName: {
-        fontSize: 17,
-        color: '#FFFFFF',
-        marginBottom: 2,
-    },
-    listDate: {
-        fontSize: 15,
-        color: '#8E8E93',
-    },
-    listAmount: {
-        fontSize: 17,
-        fontWeight: '600',
-        color: '#FFFFFF',
-    },
-    transactionAmount: {
-        fontSize: 17,
-        fontWeight: '600',
-        color: '#FF3B30',
-    },
-    receivedAmount: {
-        color: '#34C759',
-    },
-    bottomSpace: {
-        height: 60,
-    },
+  container: {
+    flex: 1,
+    backgroundColor: "#000000",
+  },
+  header: {
+    flexDirection: "row",
+    paddingHorizontal: 24,
+    paddingTop: 70,
+    paddingBottom: 32,
+    alignItems: "center",
+  },
+  headerLeft: {
+    flex: 1,
+  },
+  headerRight: {
+    justifyContent: "center",
+    alignItems: "flex-end",
+  },
+  addButton: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: "#1C1C1E",
+    justifyContent: "center",
+    alignItems: "center",
+    borderWidth: 1,
+    borderColor: "#2C2C2E",
+  },
+  greeting: {
+    fontSize: 34,
+    fontWeight: "700",
+    color: "#FFFFFF",
+    letterSpacing: 0.3,
+    marginBottom: 2,
+  },
+  email: {
+    fontSize: 17,
+    color: "#8E8E93",
+    fontWeight: "400",
+  },
+  balanceContainer: {
+    paddingHorizontal: 24,
+    gap: 12,
+    marginBottom: 40,
+  },
+  balanceCard: {
+    backgroundColor: "#1C1C1E",
+    borderRadius: 16,
+    padding: 20,
+  },
+  balanceLabel: {
+    fontSize: 15,
+    color: "#8E8E93",
+    fontWeight: "400",
+    marginBottom: 4,
+  },
+  balanceAmount: {
+    fontSize: 28,
+    fontWeight: "600",
+    color: "#34C759",
+  },
+  payableAmount: {
+    color: "#FF3B30",
+  },
+  section: {
+    marginBottom: 40,
+  },
+  sectionTitle: {
+    fontSize: 22,
+    fontWeight: "700",
+    color: "#FFFFFF",
+    paddingHorizontal: 24,
+    marginBottom: 12,
+  },
+  listItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingVertical: 12,
+    paddingHorizontal: 24,
+    borderBottomWidth: 0.5,
+    borderBottomColor: "#2C2C2E",
+  },
+  listItemLast: {
+    borderBottomWidth: 0,
+  },
+  listLeft: {
+    flexDirection: "row",
+    alignItems: "center",
+    flex: 1,
+  },
+  avatar: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: "#2C2C2E",
+    justifyContent: "center",
+    alignItems: "center",
+    marginRight: 12,
+  },
+  avatarText: {
+    fontSize: 17,
+    fontWeight: "600",
+    color: "#FFFFFF",
+  },
+  listInfo: {
+    flex: 1,
+  },
+  listName: {
+    fontSize: 17,
+    color: "#FFFFFF",
+    marginBottom: 2,
+  },
+  listDate: {
+    fontSize: 15,
+    color: "#8E8E93",
+  },
+  listAmount: {
+    fontSize: 17,
+    fontWeight: "600",
+    color: "#FFFFFF",
+  },
+  transactionAmount: {
+    fontSize: 17,
+    fontWeight: "600",
+    color: "#FF3B30",
+  },
+  receivedAmount: {
+    color: "#34C759",
+  },
+  bottomSpace: {
+    height: 60,
+  },
+  modalOverlay: {
+    flex: 1,
+    justifyContent: "flex-end",
+    backgroundColor: "rgba(0, 0, 0, 0)",
+  },
+  modalContent: {
+    backgroundColor: "#1C1C1E",
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    padding: 24,
+    paddingBottom: 40,
+  },
+  modalHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 24,
+  },
+  modalTitle: {
+    fontSize: 20,
+    fontWeight: "700",
+    color: "#FFFFFF",
+  },
+  inputLabel: {
+    color: "#8E8E93",
+    fontSize: 13,
+    marginBottom: 8,
+    textTransform: "uppercase",
+  },
+  input: {
+    backgroundColor: "#2C2C2E",
+    borderRadius: 12,
+    padding: 16,
+    color: "#FFFFFF",
+    fontSize: 17,
+    marginBottom: 20,
+  },
+  saveButton: {
+    backgroundColor: "#34C759",
+    borderRadius: 12,
+    padding: 16,
+    alignItems: "center",
+    marginTop: 10,
+  },
+  saveButtonText: {
+    color: "#FFFFFF",
+    fontSize: 17,
+    fontWeight: "600",
+  },
 });
