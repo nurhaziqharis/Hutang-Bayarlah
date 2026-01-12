@@ -1,8 +1,8 @@
 import { useAuth } from '@/services/authcontextservice';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import BillService from "../../services/billservice";
-
 
 // Type definitions
 interface Person {
@@ -33,27 +33,25 @@ export default function HomeScreen() {
         async function fetchPayableData() {
             try {
                 const data = await BillService.getMyReceivable(userid);
-                setReceivable(data.value);
+                setReceivable(data.value || 0);
             } catch (error) {
-                console.error("Error fetching data:", error);
+                console.error("Error fetching receivable:", error);
             }
         }
 
         async function fetchOweData(){
-            try{
+            try {
                 const data = await BillService.getMyHutang(userid);
-                setHutang(data.value);
-            }catch(error){
-                console.error("Error fetching data:", error);
+                setHutang(data.value || 0);
+            } catch(error) {
+                console.error("Error fetching hutang:", error);
             }
         }
 
         fetchPayableData();
+        fetchOweData();
     }, [user?.id]);
 
-    const totalOweMe: number = 2450000;
-    const totalMeOwe: number = 850000;
-    
     const peopleToPay: Person[] = [
         { id: 1, name: 'Sarah Abdullah', amount: 500000, dueDate: '15 Jan' },
         { id: 2, name: 'Ahmad Rizki', amount: 250000, dueDate: '20 Jan' },
@@ -72,16 +70,34 @@ export default function HomeScreen() {
         return `${(amount / 1000).toFixed(0)}K`;
     };
     
-    const formatCurrencyFull = (amount: number): string => {
-        return `RM ${amount.toLocaleString('id-ID')}`;
+    const formatCurrencyFull = (amount: number = 0): string => {
+        return `RM ${amount.toLocaleString('en-MY')}`;
+    };
+
+    const onPressAddButton = () => {
+        console.log("Click add");
     };
     
     return (
         <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
             {/* Header */}
             <View style={styles.header}>
-                <Text style={styles.greeting}>Hello</Text>
-                <Text style={styles.email}>{user?.email || 'Guest'}</Text>
+                <View style={styles.headerLeft}>
+                    <Text style={styles.greeting}>Hello</Text>
+                    <Text style={styles.email}>{user?.email || 'Guest'}</Text>
+                </View>
+                <View style={styles.headerRight}>
+                    <Pressable 
+                        onPress={onPressAddButton} 
+                        android_ripple={{ color: 'rgba(255, 255, 255, 0.1)', borderless: true }}
+                        style={({ pressed }) => [
+                            styles.addButton,
+                            { opacity: pressed ? 0.7 : 1 }
+                        ]}
+                    >
+                        <Ionicons name="add" size={28} color="white" />
+                    </Pressable>
+                </View>
             </View>
             
             {/* Balance Cards */}
@@ -163,9 +179,28 @@ const styles = StyleSheet.create({
         backgroundColor: '#000000',
     },
     header: {
+        flexDirection: 'row',
         paddingHorizontal: 24,
         paddingTop: 70,
         paddingBottom: 32,
+        alignItems: 'center',
+    },
+    headerLeft: {
+        flex: 1,        
+    },
+    headerRight: {
+        justifyContent: 'center',
+        alignItems: 'flex-end',
+    },
+    addButton: {
+        width: 48,
+        height: 48,
+        borderRadius: 24,
+        backgroundColor: '#1C1C1E',
+        justifyContent: 'center',
+        alignItems: 'center',
+        borderWidth: 1,
+        borderColor: '#2C2C2E',
     },
     greeting: {
         fontSize: 34,
@@ -180,7 +215,7 @@ const styles = StyleSheet.create({
         fontWeight: '400',
     },
     balanceContainer: {
-        paddingHorizontal: 20,
+        paddingHorizontal: 24,
         gap: 12,
         marginBottom: 40,
     },
@@ -194,13 +229,11 @@ const styles = StyleSheet.create({
         color: '#8E8E93',
         fontWeight: '400',
         marginBottom: 4,
-        letterSpacing: -0.2,
     },
     balanceAmount: {
         fontSize: 28,
         fontWeight: '600',
         color: '#34C759',
-        letterSpacing: 0.3,
     },
     payableAmount: {
         color: '#FF3B30',
@@ -214,7 +247,6 @@ const styles = StyleSheet.create({
         color: '#FFFFFF',
         paddingHorizontal: 24,
         marginBottom: 12,
-        letterSpacing: 0.3,
     },
     listItem: {
         flexDirection: 'row',
@@ -252,27 +284,22 @@ const styles = StyleSheet.create({
     },
     listName: {
         fontSize: 17,
-        fontWeight: '400',
         color: '#FFFFFF',
         marginBottom: 2,
-        letterSpacing: -0.4,
     },
     listDate: {
         fontSize: 15,
         color: '#8E8E93',
-        fontWeight: '400',
     },
     listAmount: {
         fontSize: 17,
         fontWeight: '600',
         color: '#FFFFFF',
-        letterSpacing: -0.4,
     },
     transactionAmount: {
         fontSize: 17,
         fontWeight: '600',
         color: '#FF3B30',
-        letterSpacing: -0.4,
     },
     receivedAmount: {
         color: '#34C759',

@@ -3,7 +3,7 @@ import * as SecureStore from "expo-secure-store";
 import { LoginResponseDTO } from "../dtos/loginresponsedto";
 
 const api = axios.create({
-  baseURL: "http://192.168.1.3:8000",
+  baseURL: process.env.EXPO_PUBLIC_BACKEND_BASE_URL,
   headers: {
     "Content-Type": "application/json",
   },
