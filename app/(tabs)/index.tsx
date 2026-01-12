@@ -31,12 +31,25 @@ interface Transaction {
   date: string;
 }
 
+// Sample contacts list for dropdown
+const CONTACTS = [
+  { id: 1, name: "Sarah Abdullah" },
+  { id: 2, name: "Ahmad Rizki" },
+  { id: 3, name: "Dewi Sartika" },
+  { id: 4, name: "Budi Santoso" },
+  { id: 5, name: "Siti Nurhaliza" },
+  { id: 6, name: "Andi Wijaya" },
+  { id: 7, name: "Lisa Kurniawan" },
+];
+
 export default function HomeScreen() {
   const { user } = useAuth();
   const [receivable, setReceivable] = useState<number>(0);
   const [hutang, setHutang] = useState<number>(0);
   const [modalVisible, setModalVisible] = useState(false);
+  const [dropdownVisible, setDropdownVisible] = useState(false);
   const [newBill, setNewBill] = useState({ name: "", amount: "" });
+  const [searchQuery, setSearchQuery] = useState("");
 
   const onPressAddButton = () => {
     setModalVisible(true);
@@ -46,7 +59,23 @@ export default function HomeScreen() {
     console.log("Saving bill:", newBill);
     setModalVisible(false);
     setNewBill({ name: "", amount: "" });
+    setSearchQuery("");
   };
+
+  const closeModal = () => {
+    setModalVisible(false);
+    setNewBill({ name: "", amount: "" });
+    setSearchQuery("");
+    setDropdownVisible(false);
+  };
+
+  const selectContact = (contactName: string) => {
+    setNewBill({ ...newBill, name: contactName });
+    setSearchQuery(contactName);
+    setDropdownVisible(false);
+  };
+
+  const filteredContacts = CONTACTS;
 
   useEffect(() => {
     if (!user?.id) return;
@@ -125,12 +154,6 @@ export default function HomeScreen() {
 
   const formatCurrencyFull = (amount: number = 0): string => {
     return `RM ${amount.toLocaleString("en-MY")}`;
-  };
-
-  const closeModal = () => {
-    setModalVisible(false);
-    // Optional: Reset form when closing
-    // setNewBill({ name: "", amount: "" });
   };
 
   return (
@@ -242,15 +265,13 @@ export default function HomeScreen() {
         animationType="slide"
         transparent={true}
         visible={modalVisible}
-        onRequestClose={closeModal} // Android back button
+        onRequestClose={closeModal}
       >
         <KeyboardAvoidingView
           behavior={Platform.OS === "ios" ? "padding" : "height"}
           style={styles.modalOverlay}
         >
-          {/* Pressable overlay - clicking here closes modal */}
           <Pressable style={styles.modalBackground} onPress={closeModal}>
-            {/* Prevent clicks inside modal from closing it */}
             <Pressable
               style={styles.modalContent}
               onPress={(e) => e.stopPropagation()}
@@ -262,14 +283,68 @@ export default function HomeScreen() {
                 </TouchableOpacity>
               </View>
 
+              {/* Custom Dropdown for Person Name */}
               <Text style={styles.inputLabel}>Person Name</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="Who owes you?"
-                placeholderTextColor="#48484A"
-                value={newBill.name}
-                onChangeText={(text) => setNewBill({ ...newBill, name: text })}
-              />
+              <View style={styles.dropdownContainer}>
+                <Pressable
+                  style={styles.dropdownTrigger}
+                  onPress={() => setDropdownVisible(!dropdownVisible)}
+                >
+                  <TextInput
+                    style={styles.dropdownInput}
+                    placeholder="Select person"
+                    placeholderTextColor="#48484A"
+                    value={searchQuery}
+                    editable={false}
+                    pointerEvents="none"
+                  />
+                  <Ionicons
+                    name={dropdownVisible ? "chevron-up" : "chevron-down"}
+                    size={20}
+                    color="#8E8E93"
+                  />
+                </Pressable>
+
+                {/* Dropdown List */}
+                {dropdownVisible && (
+                  <View style={styles.dropdownList}>
+                    <ScrollView
+                      style={styles.dropdownScroll}
+                      nestedScrollEnabled={true}
+                      showsVerticalScrollIndicator={false}
+                    >
+                      {filteredContacts.length > 0 ? (
+                        filteredContacts.map((contact, index) => (
+                          <TouchableOpacity
+                            key={contact.id}
+                            style={[
+                              styles.dropdownItem,
+                              index === filteredContacts.length - 1 &&
+                                styles.dropdownItemLast,
+                            ]}
+                            onPress={() => selectContact(contact.name)}
+                          >
+                            <View style={styles.dropdownAvatar}>
+                              <Text style={styles.dropdownAvatarText}>
+                                {contact.name.charAt(0)}
+                              </Text>
+                            </View>
+                            <Text style={styles.dropdownItemText}>
+                              {contact.name}
+                            </Text>
+                          </TouchableOpacity>
+                        ))
+                      ) : (
+                        <View style={styles.dropdownEmpty}>
+                          <Text style={styles.dropdownEmptyText}>
+                            No contacts found
+                          </Text>
+                        </View>
+                      )}
+                    </ScrollView>
+                  </View>
+                )}
+              </View>
 
               <Text style={styles.inputLabel}>Amount (RM)</Text>
               <TextInput
@@ -437,12 +512,13 @@ const styles = StyleSheet.create({
   },
   modalBackground: {
     flex: 1,
-    // backgroundColor: "rgba(0, 0, 0, 0.5)",
+    backgroundColor: "rgba(0, 0, 0, 0.5)",
     justifyContent: "flex-end",
   },
   modalContent: {
     backgroundColor: "#1C1C1E",
-    borderRadius: 24,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
     padding: 24,
     paddingBottom: 40,
   },
@@ -470,6 +546,71 @@ const styles = StyleSheet.create({
     color: "#FFFFFF",
     fontSize: 17,
     marginBottom: 20,
+  },
+  // Dropdown Styles
+  dropdownContainer: {
+    marginBottom: 20,
+    zIndex: 1000,
+  },
+  dropdownTrigger: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#2C2C2E",
+    borderRadius: 12,
+    paddingRight: 16,
+  },
+  dropdownInput: {
+    flex: 1,
+    padding: 16,
+    color: "#FFFFFF",
+    fontSize: 17,
+  },
+  dropdownList: {
+    backgroundColor: "#2C2C2E",
+    borderRadius: 12,
+    marginTop: 8,
+    maxHeight: 200,
+    borderWidth: 1,
+    borderColor: "#3A3A3C",
+  },
+  dropdownScroll: {
+    maxHeight: 200,
+  },
+  dropdownItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    padding: 12,
+    borderBottomWidth: 0.5,
+    borderBottomColor: "#3A3A3C",
+  },
+  dropdownItemLast: {
+    borderBottomWidth: 0,
+  },
+  dropdownAvatar: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: "#1C1C1E",
+    justifyContent: "center",
+    alignItems: "center",
+    marginRight: 12,
+  },
+  dropdownAvatarText: {
+    fontSize: 14,
+    fontWeight: "600",
+    color: "#FFFFFF",
+  },
+  dropdownItemText: {
+    fontSize: 16,
+    color: "#FFFFFF",
+  },
+  dropdownEmpty: {
+    padding: 20,
+    alignItems: "center",
+  },
+  dropdownEmptyText: {
+    fontSize: 15,
+    color: "#8E8E93",
   },
   saveButton: {
     backgroundColor: "#34C759",
