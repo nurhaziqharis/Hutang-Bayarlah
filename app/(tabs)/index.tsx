@@ -1,7 +1,8 @@
 import { useAuth } from "@/services/authcontextservice";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
+    Animated,
     KeyboardAvoidingView,
     Modal,
     Platform,
@@ -50,6 +51,10 @@ export default function HomeScreen() {
   const [dropdownVisible, setDropdownVisible] = useState(false);
   const [newBill, setNewBill] = useState({ name: "", amount: "" });
   const [searchQuery, setSearchQuery] = useState("");
+  
+  // Animation values
+  const dropdownHeight = useRef(new Animated.Value(0)).current;
+  const dropdownOpacity = useRef(new Animated.Value(0)).current;
 
   const onPressAddButton = () => {
     setModalVisible(true);
@@ -67,12 +72,48 @@ export default function HomeScreen() {
     setNewBill({ name: "", amount: "" });
     setSearchQuery("");
     setDropdownVisible(false);
+    // Reset animation values
+    dropdownHeight.setValue(0);
+    dropdownOpacity.setValue(0);
+  };
+
+  const toggleDropdown = () => {
+    if (dropdownVisible) {
+      // Close dropdown with animation
+      Animated.parallel([
+        Animated.timing(dropdownHeight, {
+          toValue: 0,
+          duration: 250,
+          useNativeDriver: false,
+        }),
+        Animated.timing(dropdownOpacity, {
+          toValue: 0,
+          duration: 200,
+          useNativeDriver: false,
+        }),
+      ]).start(() => setDropdownVisible(false));
+    } else {
+      // Open dropdown with animation
+      setDropdownVisible(true);
+      Animated.parallel([
+        Animated.timing(dropdownHeight, {
+          toValue: 200,
+          duration: 300,
+          useNativeDriver: false,
+        }),
+        Animated.timing(dropdownOpacity, {
+          toValue: 1,
+          duration: 250,
+          useNativeDriver: false,
+        }),
+      ]).start();
+    }
   };
 
   const selectContact = (contactName: string) => {
     setNewBill({ ...newBill, name: contactName });
     setSearchQuery(contactName);
-    setDropdownVisible(false);
+    toggleDropdown(); // Use toggle to animate close
   };
 
   const filteredContacts = CONTACTS;
@@ -288,7 +329,7 @@ export default function HomeScreen() {
               <View style={styles.dropdownContainer}>
                 <Pressable
                   style={styles.dropdownTrigger}
-                  onPress={() => setDropdownVisible(!dropdownVisible)}
+                  onPress={toggleDropdown}
                 >
                   <TextInput
                     style={styles.dropdownInput}
@@ -305,9 +346,17 @@ export default function HomeScreen() {
                   />
                 </Pressable>
 
-                {/* Dropdown List */}
+                {/* Dropdown List with Animation */}
                 {dropdownVisible && (
-                  <View style={styles.dropdownList}>
+                  <Animated.View 
+                    style={[
+                      styles.dropdownList,
+                      {
+                        height: dropdownHeight,
+                        opacity: dropdownOpacity,
+                      }
+                    ]}
+                  >
                     <ScrollView
                       style={styles.dropdownScroll}
                       nestedScrollEnabled={true}
@@ -342,7 +391,7 @@ export default function HomeScreen() {
                         </View>
                       )}
                     </ScrollView>
-                  </View>
+                  </Animated.View>
                 )}
               </View>
 
@@ -512,7 +561,6 @@ const styles = StyleSheet.create({
   },
   modalBackground: {
     flex: 1,
-    backgroundColor: "rgba(0, 0, 0, 0.5)",
     justifyContent: "flex-end",
   },
   modalContent: {
@@ -569,7 +617,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#2C2C2E",
     borderRadius: 12,
     marginTop: 8,
-    maxHeight: 200,
+    overflow: "hidden",
     borderWidth: 1,
     borderColor: "#3A3A3C",
   },
