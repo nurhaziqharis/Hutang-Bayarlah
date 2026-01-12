@@ -127,6 +127,12 @@ export default function HomeScreen() {
     return `RM ${amount.toLocaleString("en-MY")}`;
   };
 
+  const closeModal = () => {
+    setModalVisible(false);
+    // Optional: Reset form when closing
+    // setNewBill({ name: "", amount: "" });
+  };
+
   return (
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
       {/* Header */}
@@ -236,46 +242,55 @@ export default function HomeScreen() {
         animationType="slide"
         transparent={true}
         visible={modalVisible}
-        onRequestClose={() => setModalVisible(false)}
+        onRequestClose={closeModal} // Android back button
       >
         <KeyboardAvoidingView
           behavior={Platform.OS === "ios" ? "padding" : "height"}
           style={styles.modalOverlay}
         >
-          <View style={styles.modalContent}>
-            <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Add New Bill</Text>
-              <TouchableOpacity onPress={() => setModalVisible(false)}>
-                <Ionicons name="close" size={24} color="#8E8E93" />
-              </TouchableOpacity>
-            </View>
-
-            <Text style={styles.inputLabel}>Person Name</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="Who owes you?"
-              placeholderTextColor="#48484A"
-              value={newBill.name}
-              onChangeText={(text) => setNewBill({ ...newBill, name: text })}
-            />
-
-            <Text style={styles.inputLabel}>Amount (RM)</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="0.00"
-              placeholderTextColor="#48484A"
-              keyboardType="numeric"
-              value={newBill.amount}
-              onChangeText={(text) => setNewBill({ ...newBill, amount: text })}
-            />
-
-            <TouchableOpacity
-              style={styles.saveButton}
-              onPress={handleSaveBill}
+          {/* Pressable overlay - clicking here closes modal */}
+          <Pressable style={styles.modalBackground} onPress={closeModal}>
+            {/* Prevent clicks inside modal from closing it */}
+            <Pressable
+              style={styles.modalContent}
+              onPress={(e) => e.stopPropagation()}
             >
-              <Text style={styles.saveButtonText}>Confirm Bill</Text>
-            </TouchableOpacity>
-          </View>
+              <View style={styles.modalHeader}>
+                <Text style={styles.modalTitle}>Add New Bill</Text>
+                <TouchableOpacity onPress={closeModal}>
+                  <Ionicons name="close" size={24} color="#8E8E93" />
+                </TouchableOpacity>
+              </View>
+
+              <Text style={styles.inputLabel}>Person Name</Text>
+              <TextInput
+                style={styles.input}
+                placeholder="Who owes you?"
+                placeholderTextColor="#48484A"
+                value={newBill.name}
+                onChangeText={(text) => setNewBill({ ...newBill, name: text })}
+              />
+
+              <Text style={styles.inputLabel}>Amount (RM)</Text>
+              <TextInput
+                style={styles.input}
+                placeholder="0.00"
+                placeholderTextColor="#48484A"
+                keyboardType="numeric"
+                value={newBill.amount}
+                onChangeText={(text) =>
+                  setNewBill({ ...newBill, amount: text })
+                }
+              />
+
+              <TouchableOpacity
+                style={styles.saveButton}
+                onPress={handleSaveBill}
+              >
+                <Text style={styles.saveButtonText}>Confirm Bill</Text>
+              </TouchableOpacity>
+            </Pressable>
+          </Pressable>
         </KeyboardAvoidingView>
       </Modal>
     </ScrollView>
@@ -419,12 +434,15 @@ const styles = StyleSheet.create({
   modalOverlay: {
     flex: 1,
     justifyContent: "flex-end",
-    backgroundColor: "rgba(0, 0, 0, 0)",
+  },
+  modalBackground: {
+    flex: 1,
+    // backgroundColor: "rgba(0, 0, 0, 0.5)",
+    justifyContent: "flex-end",
   },
   modalContent: {
     backgroundColor: "#1C1C1E",
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    borderRadius: 24,
     padding: 24,
     paddingBottom: 40,
   },
