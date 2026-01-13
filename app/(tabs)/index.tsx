@@ -1,20 +1,21 @@
+import { BillToUser } from "@/dtos/billuser";
 import { useAuth } from "@/services/authcontextservice";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useEffect, useRef, useState } from "react";
 import {
-    Animated,
-    KeyboardAvoidingView,
-    Modal,
-    Platform,
-    Pressable,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
+  Animated,
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from "react-native";
-import BillService from "../../services/billservice";
+import { default as BillService, default as billservice } from "../../services/billservice";
 
 // Type definitions
 interface Person {
@@ -60,12 +61,41 @@ export default function HomeScreen() {
     setModalVisible(true);
   };
 
-  const handleSaveBill = () => {
-    console.log("Saving bill:", newBill);
-    setModalVisible(false);
-    setNewBill({ name: "", amount: "" });
-    setSearchQuery("");
+  const handleSaveBill = async () => {
+  // 1. Guard Clause: Ensure user is logged in
+  if (!user || !user.id) {
+    console.error("User not found. Cannot save bill.");
+    return;
+  }
+
+  const billToUser: BillToUser = {
+    billtitle: newBill.name,
+    totalbill: parseFloat(newBill.amount), 
+    totaltax: parseFloat("0"),
+    user: {
+      id: 18,
+      email: user.email,
+      name: user.fullname
+    }
   };
+
+  try {
+    // 3. Call the service and WAIT for the result
+    const response = await billservice.addNewBill(billToUser);
+
+    if (response) {
+      // 4. Reset UI ONLY after successful save
+      console.log("Bill saved successfully:", response);
+      setModalVisible(false);
+      setNewBill({ name: "", amount: "" });
+      setSearchQuery("");
+    }
+  } catch (error) {
+    // 5. Error handling
+    console.error("Failed to add bill:", error);
+    alert("Could not save the bill. Please try again.");
+  }
+};
 
   const closeModal = () => {
     setModalVisible(false);
@@ -76,6 +106,10 @@ export default function HomeScreen() {
     dropdownHeight.setValue(0);
     dropdownOpacity.setValue(0);
   };
+
+  const confirmBill = (amount : number) => {
+
+  }
 
   const toggleDropdown = () => {
     if (dropdownVisible) {

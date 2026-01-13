@@ -1,3 +1,5 @@
+import { AddBillResponse } from "@/dtos/addbillresponse";
+import { BillToUser } from "@/dtos/billuser";
 import { HutangResponse } from "@/dtos/hutangresponse";
 import { PayableResponse } from "@/dtos/payableresponse";
 import axios from "axios";
@@ -38,6 +40,11 @@ class BillService {
     const result = await api.get<HutangResponse>(`/userbill/bills/${userid}`);
     return result.data;
   }
+
+  async addNewBill(billtouser: BillToUser): Promise<AddBillResponse> {
+  const result = await api.post<AddBillResponse>('/userbill/bill', billtouser);
+  return result.data;
+}
 }
 
 export default new BillService();
